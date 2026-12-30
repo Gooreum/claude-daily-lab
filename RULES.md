@@ -15,7 +15,10 @@
   - 소스 점검 표에는 `새 항목 N개`에 새 것만 세고, 걸러낸 것은 `(이미 수집 M개 제외)`로 덧붙인다. 새 것이 없으면 `조용함 (이미 수집 M개 제외)`.
   - 이미 기록한 소식은 항목으로 다시 쓰지 않는다. 후속 내용이 생겼으면 새 항목으로 쓰고 어느 날짜 몇 번의 후속인지 적는다.
 - 우선 출처:
+  - https://claude.com/changelog/rss.xml — 앱·Claude Code·플랫폼을 모은 공식 changelog(RSS). 제품 변경은 여기부터 본다
+  - https://www.anthropic.com/sitemap.xml — 공식 홈페이지 전체. `lastmod`가 최근 48시간인 `/news/`·`/research/`와 최상위 제품 페이지(예: `/claude-opus-5-6`)를 뽑는다. `lastmod`는 수정일이라 옛 글도 섞이니, 본문의 게시일을 확인하고 항목으로 올린다
   - https://www.anthropic.com/news
+  - https://www.anthropic.com/research — 연구 글. 모델 동작·에이전트·보안처럼 만들 거리가 있는 것만 항목으로 올린다
   - https://www.anthropic.com/engineering — 에이전트 설계·컨텍스트 관리 같은 개발자 글
   - https://claude.com/blog
   - https://claude.dev/blog — 자동화·에이전트 참조 구현 글
@@ -24,16 +27,24 @@
   - support.claude.com 릴리스 노트
   - GitHub 피드 (Atom, 증분 읽기 가능): `anthropics/anthropic-sdk-python`·`anthropic-sdk-typescript`·`claude-agent-sdk-python`·`claude-agent-sdk-typescript` 릴리스, `anthropics/claude-cookbooks` 커밋(https://github.com/anthropics/claude-cookbooks/commits/main.atom)
   - 신뢰할 만한 개발자 블로그: Simon Willison의 Claude 태그(https://simonwillison.net/tags/claude.atom) 등
-  - anthropic.com·claude.com에는 RSS가 없다. Reddit·HN 같은 커뮤니티 피드는 봇 차단이 잦아 우선 출처로 쓰지 않는다.
+  - X 공식 계정: `@AnthropicAI`(회사), `@claudeai`(제품), `@ClaudeDevs`(개발자). x.com은 로그인 없이 읽히지 않으므로 `WebSearch`를 `x.com`으로 한정해 계정마다 한 번씩 찾는다
+    - 주소가 `x.com/<위 세 계정>/status/<숫자>`인 글만 쓴다(대소문자 무시). 남의 글, 인용, `x.com/i/trending` 요약은 근거로 쓰지 않는다
+    - 날짜는 검색 요약을 믿지 않고 글 번호로 계산한다: `((번호 >> 22) + 1288834974657)` = UTC 밀리초
+    - 글이 가리키는 공식 문서·블로그가 있으면 그쪽을 출처로 삼고 X 주소를 덧붙인다. 다른 출처와 같은 소식이면 한 항목으로 합친다
+    - 검색에는 최신 글이 빠질 수 있다. 최근 48시간 글이 안 나오면 `조용함`이 아니라 `검색에 최근 글 없음(누락 가능)`이라고 적는다
+    - 미러 사이트, 비공식 API, 로그인 쿠키로 우회하지 않는다
+  - anthropic.com에는 RSS가 없어 사이트맵으로 대신한다. Reddit·HN 같은 커뮤니티 피드는 봇 차단이 잦아 우선 출처로 쓰지 않는다.
 - 서비스·사례 출처 (기술 변경보다 "누가 무엇을 만들었나"를 보는 곳. 매일 한 번 훑고 눈에 띄는 것만 항목으로 올린다):
   - https://claude.com/customers — 고객 사례. 카드에 날짜가 없으니 전날 제목과 비교해 새 것만 본다
   - https://claude.com/marketplace — 커넥터·플러그인·파트너 제품. "Trending now"(이번 주 급상승) 목록을 본다
   - https://github.com/anthropics/claude-plugins-official/commits/main.atom — 공식 플러그인 갱신. 어떤 회사가 Claude용 제품을 내는지 보인다
   - https://dev.to/feed/tag/claudecode — 개발자들의 실사용 글
-  - https://news.hada.io/rss/news — GeekNews(한국어). 제목에 Claude·Anthropic이 있는 것만
+  - https://news.hada.io/rss/news — GeekNews(한국어). 제목이나 본문 요약에 Claude·Anthropic·클로드·앤트로픽이 있는 것
+    - RSS에는 최근 20개(반나절 안팎)만 들어 있어 하루 한 번 읽으면 대부분 놓친다. `WebSearch`를 `news.hada.io`로 한정한 검색을 함께 돌린다. 목록 페이지(`/new`, `/past`)는 자동 접근을 403으로 막으니 쓰지 않는다
+    - 공식 발표를 옮긴 글은 원문 항목에 합치고, 한국 개발자의 사용기·도구(Show GN)·비판은 따로 항목으로 올릴 수 있다
   - https://www.producthunt.com/feed — 제품 런칭. 제목에 Claude가 있는 것만
   - https://www.latent.space/feed — AINews 요약·팟캐스트
-  - Medium 태그 피드는 잡글이 많아 쓰지 않는다. X·Bluesky·Threads는 로그인 없이 읽히지 않는다.
+  - Medium 태그 피드는 잡글이 많아 쓰지 않는다. Bluesky·Threads는 쓰지 않는다. X는 우선 출처에 적은 공식 계정만 본다.
 - 결과를 `news/YYYY-MM-DD.md`에 항목별로 기록한다. 항목마다 **제목, 날짜, 출처 URL, 2~3문장 요약**을 쓴다.
 - 항목마다 **현실 적용 아이디어를 5가지 이상** 적는다. 소식을 스크랩만 하고 끝내지 않고, "이걸 어디에 써먹을 수 있나"까지 쓴다.
   - 한 줄에 하나씩, `어디에(팀·제품·워크플로) → 무엇을 → 왜 이득` 순서로 쓴다.

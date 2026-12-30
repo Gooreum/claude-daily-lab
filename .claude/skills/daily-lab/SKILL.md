@@ -36,6 +36,9 @@ effort: high
 1. **소스 점검 표를 먼저 쓴다.** RULES 1절의 우선 출처와 서비스·사례 출처를 **전부** 순서대로 읽고, 소스마다 `새 항목 N개 / 조용함 / 읽기 불가(이유)` 한 줄을 표에 적는다. 읽는 방법:
    - HTML 페이지: `WebFetch`. 403·타임아웃이면 `curl -sL --max-time 20 <url> | head -c 20000`으로 한 번 더. 그래도 안 되면 `읽기 불가(사유)`.
    - Atom/RSS: `curl -sL <feed>`로 받아 `<entry>`/`<item>`의 제목·날짜·링크를 본다. 최근 48시간 것만.
+   - 사이트맵(anthropic.com): `curl -sL`로 받아 `lastmod`가 최근 48시간인 주소만 뽑고, 각 페이지를 열어 게시일을 확인한다.
+   - X 공식 계정: `WebSearch`(`allowed_domains: ["x.com"]`)로 `@AnthropicAI`·`@claudeai`·`@ClaudeDevs`를 각각 찾는다. `mode`를 고를 수 있으면 `extended`. 표에도 계정마다 한 줄씩 적는다. 글 날짜는 `python3 -c "import sys,datetime as d; print(d.datetime.fromtimestamp(((int(sys.argv[1])>>22)+1288834974657)/1000, d.timezone(d.timedelta(hours=9))))" <글 번호>`로 계산한다(한국 시각).
+   - GeekNews: RSS와 `WebSearch`(`allowed_domains: ["news.hada.io"]`)를 둘 다 본다. RSS는 최근 20개뿐이다. 검색으로 찾은 글은 게시일이 48시간 안인지 확인하고, 확인이 안 되면 항목으로 올리지 않는다.
    - **중복 제외:** 직전 news 파일 두 개에 출처 URL·제목·버전이 이미 있는 항목은 새 항목으로 세지 않고 `(이미 수집 M개 제외)`로만 적는다 (RULES 1절).
    - 날짜가 없는 카드형 페이지(customers, marketplace)는 어제 news 파일의 제목과 비교해 새 것만.
 2. **항목 쓰기.** 48시간 안의 소식 중 직전 news 파일에 없는 것마다 다음 형식을 **그대로** 쓴다. 생략 금지.
