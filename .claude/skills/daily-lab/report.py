@@ -48,15 +48,23 @@ def news_items(root, date):
     return [(n, t.strip()) for n, t in items], picked
 
 
+def geeknews_count(root, date):
+    news = read(os.path.join(root, "news", f"{date}.md"))
+    sec = re.search(r"^## GeekNews AI 소식\s*$(.*?)(?=^## |\Z)", news, re.S | re.M)
+    return len(re.findall(r"^- \[", sec.group(1), re.M)) if sec else 0
+
+
 def news_block(root, date, repo):
     items, picked = news_items(root, date)
+    n_geek = geeknews_count(root, date)
+    geek = ["", f"긱뉴스 AI 글 {n_geek}건 → [목록 보기]({repo}/blob/main/news/{date}.md#geeknews-ai-소식)"] if n_geek else []
     if not items:
-        return ["### 📰 수집한 소식", "오늘 수집한 소식이 없습니다."]
+        return ["### 📰 수집한 소식", "오늘 수집한 소식이 없습니다."] + geek
     out = [f"### 📰 수집한 소식 {len(items)}건"]
     for n, t in items:
         out.append(f"{n}. {'⭐ ' if n in picked else ''}{t}")
     out += ["", f"⭐ = 오늘 개발 주제로 고른 소식 · [소식 전문]({repo}/blob/main/news/{date}.md)"]
-    return out
+    return out + geek
 
 
 def fallback_line(root, date, slug):

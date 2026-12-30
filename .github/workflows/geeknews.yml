@@ -1,0 +1,41 @@
+# geeknews.yml — GeekNews RSS(최근 20개만 제공)를 2시간마다 받아 geeknews-cache 브랜치에 쌓는다.
+# /daily-lab이 아침에 이 파일을 읽어 AI 글을 고른다. main에는 커밋하지 않는다. 모델을 부르지 않아 Claude 사용량이 들지 않는다.
+name: GeekNews Collect
+
+on:
+  schedule:
+    - cron: "17 */2 * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: geeknews-collect
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: RSS를 받아 쌓기
+        run: |
+          set -euo pipefail
+          git config user.name "claude-daily-lab"
+          git config user.email "claude-daily-lab@users.noreply.github.com"
+          cache="$RUNNER_TEMP/cache"
+          if git ls-remote --exit-code --heads origin geeknews-cache >/dev/null; then
+            git fetch -q --depth 1 origin geeknews-cache
+            git worktree add -q -B geeknews-cache "$cache" FETCH_HEAD
+          else
+            git worktree add -q --orphan -b geeknews-cache "$cache"
+          fi
+          python3 .claude/skills/daily-lab/geeknews.py collect --store "$cache/geeknews.json"
+          cd "$cache"
+          git add geeknews.json
+          if git diff --cached --quiet; then echo "새 글 없음"; exit 0; fi
+          git commit -q -m "chore: GeekNews 글 수집"
+          git push -q origin geeknews-cache

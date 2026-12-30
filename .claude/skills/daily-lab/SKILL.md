@@ -38,7 +38,7 @@ effort: high
    - Atom/RSS: `curl -sL <feed>`로 받아 `<entry>`/`<item>`의 제목·날짜·링크를 본다. 최근 48시간 것만.
    - 사이트맵(anthropic.com): `curl -sL`로 받아 `lastmod`가 최근 48시간인 주소만 뽑고, 각 페이지를 열어 게시일을 확인한다.
    - X 공식 계정: `WebSearch`(`allowed_domains: ["x.com"]`)로 `@AnthropicAI`·`@claudeai`·`@ClaudeDevs`를 각각 찾는다. `mode`를 고를 수 있으면 `extended`. 표에도 계정마다 한 줄씩 적는다. 글 날짜는 `python3 -c "import sys,datetime as d; print(d.datetime.fromtimestamp(((int(sys.argv[1])>>22)+1288834974657)/1000, d.timezone(d.timedelta(hours=9))))" <글 번호>`로 계산한다(한국 시각).
-   - GeekNews: RSS와 `WebSearch`(`allowed_domains: ["news.hada.io"]`)를 둘 다 본다. RSS는 최근 20개뿐이다. 검색으로 찾은 글은 게시일이 48시간 안인지 확인하고, 확인이 안 되면 항목으로 올리지 않는다.
+   - GeekNews: `python3 .claude/skills/daily-lab/geeknews.py list --hours 48`의 출력을 **끝까지** 읽고 AI 관련 글을 전부 고른다(Claude 한정 아님, RULES 1절). 출력에 `!` 줄이 있으면 무엇을 못 읽었는지 표에 적는다. 가장 오래된 글이 48시간 전보다 한참 뒤면 `N시간치만 확보`라고 적는다.
    - **중복 제외:** 직전 news 파일 두 개에 출처 URL·제목·버전이 이미 있는 항목은 새 항목으로 세지 않고 `(이미 수집 M개 제외)`로만 적는다 (RULES 1절).
    - 날짜가 없는 카드형 페이지(customers, marketplace)는 어제 news 파일의 제목과 비교해 새 것만.
 2. **항목 쓰기.** 48시간 안의 소식 중 직전 news 파일에 없는 것마다 다음 형식을 **그대로** 쓴다. 생략 금지.
@@ -52,6 +52,11 @@ effort: high
      - … (5개 이상. 개인·회사·이 저장소 등 맥락을 섞는다. 같은 아이디어 변주 5개는 1개로 친다)
    ```
    "활용 가능", "도움이 될 것" 같은 막연한 말은 쓰지 않는다. 오늘 당장 시작할 수 있는 장면이어야 한다.
+   번호 항목이 끝나면 GeekNews AI 글을 빠짐없이 한 줄씩 적는다. 직전 news 파일 두 개에 이미 있는 글은 뺀다. 요약은 받은 요약을 자기 말로 줄인다. 제목은 이 형식 그대로 쓴다(요약 메일이 개수를 센다).
+   ```
+   ## GeekNews AI 소식
+   - [제목](https://news.hada.io/topic?id=번호) (MM-DD) — 한 줄 요약
+   ```
 3. 자기 점검: `days/2026-10-10-idea-grader/`가 있으면 `python3 days/2026-10-10-idea-grader/idea_grader.py news/<오늘>.md`를 돌려 5개 미만·형식 위반·막연한 말로 걸린 줄을 고친다. (exit 1이면 고친 뒤 다시)
 4. 모든 소스가 읽기 불가면 그 사실만 적은 news 파일을 남기고 2절의 "새 소식이 없을 때"로 간다.
 5. `--no-build`면 여기서 6절(커밋·푸시)로 건너뛴다. 커밋 메시지는 `docs: <오늘> 소식 수집`.
