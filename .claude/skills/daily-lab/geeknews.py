@@ -37,7 +37,7 @@ def parse(xml):
         text = html.unescape(re.sub(r"<[^>]+>", " ", e.findtext("a:content", "", NS)))
         out[url] = {"title": e.findtext("a:title", "", NS).strip(), "url": url,
                     "published": e.findtext("a:published", "", NS).strip(),
-                    "summary": re.sub(r"\s+", " ", text).strip()[:300]}
+                    "summary": re.sub(r"\s+", " ", text).strip()}
     if not out:
         raise ValueError("RSS에 글이 하나도 없음(형식이 바뀌었을 수 있음)")
     return out

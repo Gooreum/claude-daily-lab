@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """report.py — /daily-lab이 끝난 뒤 "한눈에 보는" 요약 알림(제목·본문)을 만든다 (표준 라이브러리만).
 
-재료: news/<날짜>.md의 항목 제목·"오늘의 선정"(수집한 소식, ⭐=고른 것)과 그날 폴더의 SUMMARY.md(개발한 것). SUMMARY.md 형식:
+재료: news/<날짜>.md의 "오늘 한눈에"·항목 제목·"오늘의 선정"(수집한 소식, ⭐=고른 것)과 그날 폴더의 SUMMARY.md(개발한 것). SUMMARY.md 형식:
   - 한 줄: <무엇을 만들었나, 쉬운 말 한 문장>
   - 왜: <계기 한 문장>
   - 쓰는 법: <한 문장>
@@ -61,6 +61,9 @@ def news_block(root, date, repo):
     if not items:
         return ["### 📰 수집한 소식", "오늘 수집한 소식이 없습니다."] + geek
     out = [f"### 📰 수집한 소식 {len(items)}건"]
+    brief = re.search(r"^## 오늘 한눈에\s*$(.*?)(?=^## |\Z)", read(os.path.join(root, "news", f"{date}.md")), re.S | re.M)
+    if brief and brief.group(1).strip():
+        out += ["**오늘 한눈에**", brief.group(1).strip(), "", "**자세히 정리한 소식**"]
     for n, t in items:
         out.append(f"{n}. {'⭐ ' if n in picked else ''}{t}")
     out += ["", f"⭐ = 오늘 개발 주제로 고른 소식 · [소식 전문]({repo}/blob/main/news/{date}.md)"]
