@@ -1,0 +1,10 @@
+host,version,channel
+design-mac-01,20.9400.1,latest
+design-mac-02,20.5000.0,latest
+dev-win-07,20.3155.2,stable
+dev-win-08,20.3155.1,stable
+ops-linux-03,19.39161.8,staggered
+ops-linux-04,19.30000.0,staggered
+hr-win-02,20.5000.0,
+old-pc-09,18.1.0,
+bad-row,abc,stable
